@@ -1,7 +1,8 @@
 # Chill_with_AI
 Chill with You Lo-Fi Story游戏中接入ai
 
-```目录```
+### 目录
+```
 Chill With You 游戏
 └─ BepInEx
    └─ ChillAI.Plugin.dll
@@ -15,3 +16,4 @@ Chill With You 游戏
 ├─ Ollama
 ├─ 其他兼容 API
 └─ 对话历史与配置
+```
