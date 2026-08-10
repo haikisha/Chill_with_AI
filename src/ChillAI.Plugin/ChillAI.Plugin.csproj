@@ -4,10 +4,13 @@
     <AssemblyName>ChillAI.Plugin</AssemblyName>
     <RootNamespace>ChillAI.Plugin</RootNamespace>
     <Nullable>disable</Nullable>
-    <GameDir Condition="'$(CHILL_WITH_YOU_DIR)' != ''">$(CHILL_WITH_YOU_DIR)</GameDir>
-    <GameDir Condition="'$(GameDir)' == ''">E:\SteamLibrary\steamapps\common\Chill with You Lo-Fi Story</GameDir>
     <ManagedDir>$(GameDir)\Chill With You_Data\Managed</ManagedDir>
   </PropertyGroup>
+
+  <Target Name="ValidateGameDirectory" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''" Text="Set GameDir to the Chill with You installation directory." />
+    <Error Condition="!Exists('$(GameDir)\BepInEx\core\BepInEx.dll')" Text="BepInEx was not found under GameDir." />
+  </Target>
 
   <ItemGroup>
     <Reference Include="BepInEx">

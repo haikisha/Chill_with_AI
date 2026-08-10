@@ -1,17 +1,18 @@
 # 安装说明
 
-## 用户安装
+## 普通用户安装
 
-1. 确认游戏目录内已经存在 `BepInEx`。
-2. 将发布包中的 `ChillAI` 文件夹复制到 `BepInEx\plugins`。
-3. 启动 `ChillAI.Bridge.exe`。
-4. 启动游戏。
-5. 检查 `BepInEx\LogOutput.log` 是否包含 `Chill AI loaded`。
+1. 从 Releases 页面下载最新发布包。
+2. 关闭游戏。
+3. 将发布包中的 `ChillAI` 文件夹复制到 `BepInEx\plugins`。
+4. 启动 `ChillAI\Bridge\ChillAI.Bridge.exe`。
+5. 启动游戏。
+6. 在 `BepInEx\LogOutput.log` 中确认插件已经加载。
 
 正确结构：
 
 ```text
-Chill with You Lo-Fi Story
+游戏目录
 └─ BepInEx
    └─ plugins
       └─ ChillAI
@@ -20,18 +21,38 @@ Chill with You Lo-Fi Story
             └─ ChillAI.Bridge.exe
 ```
 
-## 开发部署
+## 开发版本安装
 
-开发环境安装 .NET 8 SDK 后运行：
+开发者需要安装 .NET 8 SDK，并在仓库根目录运行：
 
 ```powershell
-.\scripts\deploy.ps1
+.\scripts\deploy.ps1 -GameDir "<游戏目录>"
 ```
 
-如游戏不在默认路径：
+脚本会构建插件，并将生成的 DLL 复制到：
+
+```text
+BepInEx\plugins\ChillAI\ChillAI.Plugin.dll
+```
+
+Bridge 可以从源码启动：
 
 ```powershell
-.\scripts\deploy.ps1 -GameDir "D:\SteamLibrary\steamapps\common\Chill with You Lo-Fi Story"
+dotnet run --project .\src\ChillAI.Bridge\ChillAI.Bridge.csproj
+```
+
+## 验证
+
+启动游戏后，检查：
+
+```text
+BepInEx\LogOutput.log
+```
+
+正常情况下应包含：
+
+```text
+Chill AI loaded
 ```
 
 ## 卸载
@@ -42,4 +63,4 @@ Chill with You Lo-Fi Story
 BepInEx\plugins\ChillAI
 ```
 
-插件不覆盖游戏程序集，也不修改存档。
+插件不会覆盖游戏程序集，也不会修改存档。

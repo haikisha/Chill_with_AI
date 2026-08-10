@@ -1,75 +1,89 @@
 # Chill with AI
 
-为《Chill with You: Lo-Fi Story》提供独立 AI 对话窗口的 BepInEx 插件。
+《Chill with You: Lo-Fi Story》的 AI 对话扩展。
 
-项目由两部分组成：
+插件计划在游戏内提供一个独立聊天窗口，让玩家在专注过程中与 AI 交流，并允许 AI 根据番茄钟状态给出简短建议。模型请求由本地 Bridge 服务处理，API 密钥不会写入游戏插件。
 
-- `ChillAI.Plugin`：运行在游戏中的 BepInEx 插件，负责 UI、游戏状态和本地通信。
-- `ChillAI.Bridge`：运行在本机的 HTTP 服务，负责模型调用、密钥和会话管理。
+> 项目仍处于早期开发阶段，目前版本只包含基础加载框架，尚未提供完整聊天功能。
 
-## 当前阶段
+## 计划功能
 
-基础工程框架已经建立。当前插件仅包含加载入口，Bridge 仅提供健康检查接口。
+- 游戏内独立 AI 聊天窗口
+- 快捷键显示或隐藏窗口
+- OpenAI 与 Ollama 等模型服务
+- 请求超时和连接错误提示
+- 对话历史管理
+- 番茄钟状态上下文
+- 不覆盖游戏文件，不修改存档
 
-## 开发要求
+## 运行要求
 
 - Windows 10/11 x64
-- .NET 8 SDK
-- 已安装 BepInEx 5 的游戏
-- 不需要 Unity Editor
+- 《Chill with You: Lo-Fi Story》
+- BepInEx 5
+- 项目发布包
 
-默认游戏路径：
-
-```text
-E:\SteamLibrary\steamapps\common\Chill with You Lo-Fi Story
-```
-
-如果游戏安装在其他位置，构建前设置：
-
-```powershell
-$env:CHILL_WITH_YOU_DIR = "D:\Games\Chill with You Lo-Fi Story"
-```
-
-## 构建
-
-```powershell
-dotnet build .\src\ChillAI.Plugin\ChillAI.Plugin.csproj -c Release
-dotnet build .\src\ChillAI.Bridge\ChillAI.Bridge.csproj -c Release
-```
+普通用户不需要安装 Unity Editor 或 .NET SDK。
 
 ## 安装
 
-执行部署脚本：
+1. 下载 Releases 页面中的最新发布包。
+2. 解压发布包。
+3. 将 `ChillAI` 文件夹复制到游戏目录下的 `BepInEx\plugins`。
+4. 启动 `ChillAI.Bridge.exe`。
+5. 启动游戏。
 
-```powershell
-.\scripts\deploy.ps1
-```
-
-也可以手动复制插件 DLL：
-
-```text
-BepInEx\plugins\ChillAI\ChillAI.Plugin.dll
-```
-
-启动 Bridge：
-
-```powershell
-dotnet run --project .\src\ChillAI.Bridge\ChillAI.Bridge.csproj
-```
-
-然后启动游戏。插件加载结果位于：
+安装后的目录结构：
 
 ```text
-BepInEx\LogOutput.log
+游戏目录
+└─ BepInEx
+   └─ plugins
+      └─ ChillAI
+         ├─ ChillAI.Plugin.dll
+         └─ Bridge
+            └─ ChillAI.Bridge.exe
 ```
 
-卸载时删除 `BepInEx\plugins\ChillAI`，不会修改游戏本体文件。
+插件成功加载后，`BepInEx\LogOutput.log` 中会出现：
 
-## 路线
+```text
+Chill AI loaded
+```
 
-1. 基础仓库与加载入口。
-2. 独立 Unity uGUI 窗口。
-3. Bridge 通信与错误处理。
-4. OpenAI/Ollama Provider。
-5. 番茄钟状态读取。
-6. 发布打包与运行验证。
+当前开发版本尚未发布可直接使用的安装包。
+
+## 卸载
+
+关闭游戏和 Bridge，然后删除：
+
+```text
+BepInEx\plugins\ChillAI
+```
+
+## 从源码构建
+
+开发者需要安装 .NET 8 SDK，并确保游戏已安装 BepInEx 5：
+
+```powershell
+dotnet build .\src\ChillAI.Plugin\ChillAI.Plugin.csproj -c Release -p:GameDir="<游戏目录>"
+dotnet build .\src\ChillAI.Bridge\ChillAI.Bridge.csproj -c Release
+```
+
+构建并安装插件：
+
+```powershell
+.\scripts\deploy.ps1 -GameDir "<游戏目录>"
+```
+
+更完整的说明见 [安装文档](docs/INSTALL.md)。
+
+## 开发进度
+
+- [x] BepInEx 插件入口
+- [x] Bridge 基础服务
+- [ ] 游戏内聊天窗口
+- [ ] 插件与 Bridge 通信
+- [ ] AI Provider
+- [ ] 番茄钟状态读取
+- [ ] 发布打包
