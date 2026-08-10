@@ -41,6 +41,12 @@ Bridge 可以从源码启动：
 dotnet run --project .\src\ChillAI.Bridge\ChillAI.Bridge.csproj
 ```
 
+也可以运行本地构建与产物检查：
+
+```powershell
+.\scripts\check.ps1 -GameDir "<游戏目录>"
+```
+
 ## 验证
 
 启动游戏后，检查：
