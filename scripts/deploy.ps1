@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$GameDir = $(if ($env:CHILL_WITH_YOU_DIR) { $env:CHILL_WITH_YOU_DIR } else { 'E:\SteamLibrary\steamapps\common\Chill with You Lo-Fi Story' }),
+    [Parameter(Mandatory)]
+    [string]$GameDir,
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release'
 )
@@ -15,7 +16,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $GameDir 'BepInEx\core\BepInEx.dll')
     throw "BepInEx was not found under: $GameDir"
 }
 
-dotnet build $projectPath -c $Configuration
+dotnet build $projectPath -c $Configuration -p:GameDir="$GameDir"
 if ($LASTEXITCODE -ne 0) {
     throw 'Plugin build failed.'
 }
