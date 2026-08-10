@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $projectPath = Join-Path $repositoryRoot 'src\ChillAI.Plugin\ChillAI.Plugin.csproj'
-$sourceDll = Join-Path $repositoryRoot "src\ChillAI.Plugin\bin\$Configuration\netstandard2.0\ChillAI.Plugin.dll"
+$sourceDll = Join-Path $repositoryRoot "src\ChillAI.Plugin\bin\$Configuration\netstandard2.1\ChillAI.Plugin.dll"
 $pluginDir = Join-Path $GameDir 'BepInEx\plugins\ChillAI'
 
 if (-not (Test-Path -LiteralPath (Join-Path $GameDir 'BepInEx\core\BepInEx.dll'))) {

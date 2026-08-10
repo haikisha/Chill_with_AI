@@ -4,7 +4,7 @@
 
 插件计划在游戏内提供一个独立聊天窗口，让玩家在专注过程中与 AI 交流，并允许 AI 根据番茄钟状态给出简短建议。模型请求由本地 Bridge 服务处理，API 密钥不会写入游戏插件。
 
-> 项目仍处于早期开发阶段，目前版本只包含基础加载框架，尚未提供完整聊天功能。
+> 项目仍处于早期开发阶段。插件和 Bridge 已通过基础运行验证，尚未提供完整聊天功能。
 
 ## 计划功能
 
@@ -82,6 +82,8 @@ dotnet build .\src\ChillAI.Bridge\ChillAI.Bridge.csproj -c Release
 
 - [x] BepInEx 插件入口
 - [x] Bridge 基础服务
+- [x] 插件编译、部署与加载验证
+- [x] Bridge 健康检查
 - [ ] 游戏内聊天窗口
 - [ ] 插件与 Bridge 通信
 - [ ] AI Provider
