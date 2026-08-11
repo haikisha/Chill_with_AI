@@ -74,7 +74,7 @@ dotnet build .\src\ChillAI.Bridge\ChillAI.Bridge.csproj -c Release
 - [x] Bridge 基础服务
 - [x] 插件编译、部署与加载验证
 - [x] Bridge 健康检查
-- [ ] 游戏内聊天窗口
+- [x] 游戏内聊天窗口基线（F8 显示或隐藏）
 - [ ] 插件与 Bridge 通信
 - [ ] AI Provider
 - [ ] 番茄钟状态读取
