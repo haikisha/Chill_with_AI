@@ -10,7 +10,7 @@ public class Plugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.haikisha.chillai";
     public const string PluginName = "Chill AI";
-    public const string PluginVersion = "0.2.0";
+    public const string PluginVersion = "0.3.0";
 
     private void Awake()
     {
@@ -30,5 +30,10 @@ public class Plugin : BaseUnityPlugin
 
         Logger.LogInfo($"{PluginName} {PluginVersion} loaded");
         Logger.LogInfo($"PlayerLoop UI requested; show on startup: {showOnStartup}; toggle key: {toggleKey}");
+    }
+
+    private void OnDestroy()
+    {
+        AiRuntime.Shutdown();
     }
 }
