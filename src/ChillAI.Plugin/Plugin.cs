@@ -15,7 +15,7 @@ namespace ChillAI.Plugin
     {
         public const string PluginGuid = "com.haikisha.chillai";
         public const string PluginName = "Chill AI";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.0.1";
 
         /// <summary>供 Worker 组件复用的 BepInEx 日志器。</summary>
         public static ManualLogSource StaticLogger;
@@ -44,6 +44,7 @@ namespace ChillAI.Plugin
             if (AutoInstallHooks.Value)
             {
                 HooksInstaller.EnsureHooksJson();
+                HooksInstaller.EnsureConfigFeatures();
             }
 
             var harmony = new Harmony(PluginGuid);

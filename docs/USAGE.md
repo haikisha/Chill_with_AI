@@ -13,7 +13,7 @@
 | `codex-hook.ps1` | 转发脚本：把 Codex 生命周期事件 POST 给 Bridge | 不需要手动管——插件自动写配置 |
 | `~/.codex/hooks.json` | Codex 钩子配置（6 个事件） | **插件自动写入**，路径自动指向插件目录 |
 
-> 插件启动时会自动：① 静默启动 Bridge（无窗口，若 17860 端口已有 Bridge 在跑则直接复用）② 写入 `~/.codex/hooks.json`（指向插件目录里的转发脚本，跨机器通用）。**你不需要开任何 PowerShell 窗口。**
+> 插件启动时会自动：① 静默启动 Bridge（无窗口，若 17860 端口已有 Bridge 在跑则直接复用）② 写入 `~/.codex/hooks.json`（指向插件目录里的转发脚本，跨机器通用）③ 确保 `~/.codex/config.toml` 含 `[features] codex_hooks = true`（CLI 通道需要）。**你不需要开任何 PowerShell 窗口，也不需要手动改任何配置文件。**
 
 ---
 
@@ -90,10 +90,10 @@
 | 现象 | 原因与处理 |
 |---|---|
 | 浮窗显示"Bridge 未连接" | Bridge 没起来：确认插件目录里有 `ChillAI.Bridge.exe`；或手动运行它看报错 |
-| 状态一直是 unknown | Codex 钩子没触发：检查 App/CLI 的**钩子信任**是否批准（最常见）；确认 Codex 设置里 Hooks 开关打开 |
+| 状态一直是 unknown | Codex 钩子没触发：检查 App/CLI 的**钩子信任**是否批准（最常见）；确认 Codex 设置里 Hooks 开关打开；`~/.codex/hooks.json` 若被手动改坏，删掉后重启游戏让插件重写即可 |
 | 浮窗一直不出现 | 游戏内按 F8 检查"显示状态浮窗"是否开启 |
 | 女主角不动 | 检查"启用 Codex 联动"和"以 Codex 为主"是否开启；看 `BepInEx\LogOutput.log` 里 `[ChillAI]` 日志 |
-| 钩子被 Codex 清掉 | 桌面 App 会用内部状态重写 config.toml——用 App 设置界面的 Hooks 开关（它自己持久化），不要只改 config.toml |
+| 钩子被 Codex 清掉 | 桌面 App 会用内部状态重写 config.toml——用 App 设置界面的 Hooks 开关（它自己持久化），不要只改 config.toml。插件每次启动会重新确保 `codex_hooks = true`（CLI 通道） |
 | `clamping ... timeout` 警告 | 无害，转发脚本足够快，可忽略 |
 
 ---
@@ -103,7 +103,7 @@
 - **游戏**：《Chill with You: Lo-Fi Story》（Unity 2022.3，BepInEx 5）
 - **.NET 8 运行时**：Bridge 依赖（Windows 上一般已装；`dotnet --version` 可查）
 - **游戏路径无关**：插件运行时不使用游戏绝对路径；Bridge/钩子脚本都从**插件自身目录**自动定位
-- **钩子路径自适应**：`~/.codex/hooks.json` 由插件自动写入，指向插件目录内的 `codex-hook.ps1`——换机器、换目录都不用改
+- **钩子路径自适应**：`~/.codex/hooks.json` 由插件自动写入（指向插件目录内的 `codex-hook.ps1`，JSON 语法由插件校验保证），`config.toml` 的 `codex_hooks` 开关也自动确保——换机器、换目录都不用改
 - **端口**：17860（本地回环）。若已有 Bridge 占用该端口，插件自动复用，不会重复启动
 - **Codex**：ChatGPT 桌面应用或 Codex CLI，需开启 Hooks 功能并批准钩子信任
 
