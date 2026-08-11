@@ -22,8 +22,8 @@ public sealed class CodexStatusStore
     private CodexState _state = CodexState.Unknown;
     private string? _detail;
     private string? _lastEvent;
-    private DateTimeOffset _lastEventAtUtc = DateTimeOffset.UnixEpoch;
-    private DateTimeOffset _changedAtUtc = DateTimeOffset.UnixEpoch;
+    private DateTimeOffset _lastEventAtUtc = DateTimeOffset.UtcNow;
+    private DateTimeOffset _changedAtUtc = DateTimeOffset.UtcNow;
 
     public CodexStatusDto Apply(CodexEvent evt)
     {
