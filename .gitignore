@@ -11,3 +11,4 @@ work/
 outputs/
 appsettings.Local.json
 *.log
+.workbuddy/

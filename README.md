@@ -6,6 +6,20 @@
 
 > 项目仍处于早期开发阶段。插件和 Bridge 已通过基础运行验证，尚未提供完整聊天功能。
 
+## Codex 工作状态通道（已完成）
+
+通过 Codex 官方 Hooks 机制，把 Codex（ChatGPT 桌面应用 / CLI）的真实工作状态实时转发到本地 Bridge，供游戏角色行为同步使用——事件驱动、零轮询、App/CLI 双通道。
+
+**详见 [docs/CODEX_STATUS.md](docs/CODEX_STATUS.md)**（含配置、信任机制、API、故障排查）。
+
+快速起步：
+
+```powershell
+copy scripts\codex-hooks.json $HOME\.codex\hooks.json   # 然后编辑路径、开 App 钩子信任
+powershell -ExecutionPolicy Bypass -File scripts\run-bridge.ps1
+Invoke-RestMethod http://127.0.0.1:17860/codex/status
+```
+
 ## 运行要求
 
 - Windows 10/11 x64
@@ -74,8 +88,9 @@ dotnet build .\src\ChillAI.Bridge\ChillAI.Bridge.csproj -c Release
 - [x] Bridge 基础服务
 - [x] 插件编译、部署与加载验证
 - [x] Bridge 健康检查
+- [x] Codex 工作状态通道（Hooks → Bridge → /codex/status，App/CLI 双通道）
 - [ ] 游戏内聊天窗口
 - [ ] 插件与 Bridge 通信
 - [ ] AI Provider
-- [ ] 番茄钟状态读取
+- [ ] 游戏插件消费 /codex/status 驱动角色行为
 - [ ] 发布打包
