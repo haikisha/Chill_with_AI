@@ -42,7 +42,8 @@ try
                          .OrderBy(m => m.Name))
             {
                 var ps = string.Join(", ", m.GetParameters().Select(p => $"{p.ParameterType.Name} {p.Name}"));
-                Console.WriteLine($"  M {m.ReturnType.Name} {m.Name}({ps})");
+                var acc = m.IsPublic ? "pub" : (m.IsPrivate ? "pri" : (m.IsFamily ? "pro" : (m.IsAssembly ? "int" : "?")));
+                Console.WriteLine($"  M [{acc}] {m.ReturnType.Name} {m.Name}({ps})");
             }
             foreach (var p in t.GetProperties(flags).OrderBy(p => p.Name))
             {
