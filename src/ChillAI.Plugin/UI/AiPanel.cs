@@ -22,7 +22,12 @@ internal sealed class AiPanel
     private readonly ScrollRect _conversation;
     private readonly RectTransform _messageContent;
     private readonly TMP_InputField _input;
+    private readonly TMP_Text _inputPlaceholder;
     private readonly Button _sendButton;
+    private readonly TMP_Text _sendButtonLabel;
+    private bool _bridgeReady;
+    private bool _requestPending;
+    private string _idleButtonLabel = "...";
     private bool _visible;
 
     private AiPanel(
@@ -33,7 +38,9 @@ internal sealed class AiPanel
         ScrollRect conversation,
         RectTransform messageContent,
         TMP_InputField input,
+        TMP_Text inputPlaceholder,
         Button sendButton,
+        TMP_Text sendButtonLabel,
         bool visible)
     {
         _rootObject = rootObject;
@@ -42,17 +49,22 @@ internal sealed class AiPanel
         _conversation = conversation;
         _messageContent = messageContent;
         _input = input;
+        _inputPlaceholder = inputPlaceholder;
         _sendButton = sendButton;
+        _sendButtonLabel = sendButtonLabel;
 
         closeButton.onClick.AddListener(Hide);
         sendButton.onClick.AddListener(Submit);
         input.onValueChanged.AddListener(OnInputChanged);
         input.onSubmit.AddListener(_ => Submit());
 
+        SetBridgeConnecting();
         SetVisible(visible);
     }
 
     public bool IsVisible => _visible;
+
+    public event Action<string> MessageSubmitted;
 
     public static AiPanel Create(bool visible, ManualLogSource logger)
     {
@@ -65,7 +77,9 @@ internal sealed class AiPanel
             window.transform,
             resources,
             out var input,
-            out var sendButton);
+            out var inputPlaceholder,
+            out var sendButton,
+            out var sendButtonLabel);
         var closeButton = BuildCloseButton(window.transform, resources);
 
         return new AiPanel(
@@ -76,7 +90,9 @@ internal sealed class AiPanel
             conversation,
             messageContent,
             input,
+            inputPlaceholder,
             sendButton,
+            sendButtonLabel,
             visible);
     }
 
@@ -88,6 +104,46 @@ internal sealed class AiPanel
     public void Hide()
     {
         SetVisible(false);
+    }
+
+    public void SetBridgeConnecting()
+    {
+        _bridgeReady = false;
+        _idleButtonLabel = "...";
+        _inputPlaceholder.text = "Connecting to Bridge...";
+        RefreshComposer();
+    }
+
+    public void SetBridgeReady()
+    {
+        _bridgeReady = true;
+        _idleButtonLabel = "SEND";
+        _inputPlaceholder.text = "Type a message...";
+        RefreshComposer();
+    }
+
+    public void SetBridgeUnavailable()
+    {
+        _bridgeReady = false;
+        _idleButtonLabel = "OFFLINE";
+        _inputPlaceholder.text = "Bridge unavailable";
+        RefreshComposer();
+    }
+
+    public void SetRequestPending(bool pending)
+    {
+        _requestPending = pending;
+        RefreshComposer();
+    }
+
+    public void AddAssistantMessage(string message)
+    {
+        AddMessage("AI", message, false);
+    }
+
+    public void AddSystemMessage(string message)
+    {
+        AddMessage("SYSTEM", message, false);
     }
 
     private static GameObject CreateRootCanvas()
@@ -138,7 +194,7 @@ internal sealed class AiPanel
 
     private static Button BuildCloseButton(Transform parent, GameUiResources resources)
     {
-        var closeButton = CreateButton("Close", parent, resources, "X", out var closeRect);
+        var closeButton = CreateButton("Close", parent, resources, "X", out var closeRect, out _);
         closeRect.anchorMin = Vector2.one;
         closeRect.anchorMax = Vector2.one;
         closeRect.pivot = Vector2.one;
@@ -206,7 +262,9 @@ internal sealed class AiPanel
         Transform parent,
         GameUiResources resources,
         out TMP_InputField input,
-        out Button sendButton)
+        out TMP_Text placeholder,
+        out Button sendButton,
+        out TMP_Text sendButtonLabel)
     {
         var composer = CreateUiObject("Composer", parent);
         SetBottomStretch(composer.GetComponent<RectTransform>(), 10f, 10f, 10f, 52f);
@@ -220,7 +278,7 @@ internal sealed class AiPanel
         var textArea = CreateUiObject("Text Area", inputObject.transform, typeof(RectMask2D));
         SetStretch(textArea.GetComponent<RectTransform>(), 12f, 12f, 8f, 8f);
 
-        var placeholder = CreateText(
+        placeholder = CreateText(
             "Placeholder",
             textArea.transform,
             resources,
@@ -246,7 +304,13 @@ internal sealed class AiPanel
         input.caretColor = PrimaryTextColor;
         input.selectionColor = new Color(0.25f, 0.45f, 0.4f, 0.65f);
 
-        sendButton = CreateButton("Send", composer.transform, resources, "SEND", out var sendRect);
+        sendButton = CreateButton(
+            "Send",
+            composer.transform,
+            resources,
+            "...",
+            out var sendRect,
+            out sendButtonLabel);
         sendRect.anchorMin = new Vector2(1f, 0f);
         sendRect.anchorMax = Vector2.one;
         sendRect.pivot = new Vector2(1f, 0.5f);
@@ -260,7 +324,8 @@ internal sealed class AiPanel
         Transform parent,
         GameUiResources resources,
         string label,
-        out RectTransform rect)
+        out RectTransform rect,
+        out TMP_Text labelText)
     {
         var buttonObject = CreateUiObject(name, parent, typeof(Image), typeof(Button));
         rect = buttonObject.GetComponent<RectTransform>();
@@ -286,10 +351,10 @@ internal sealed class AiPanel
             };
         }
 
-        var text = CreateText("Label", buttonObject.transform, resources, label, 14f, PrimaryTextColor);
-        SetStretch(text.rectTransform, 4f, 4f, 2f, 2f);
-        text.alignment = TextAlignmentOptions.Center;
-        text.fontStyle = FontStyles.Bold;
+        labelText = CreateText("Label", buttonObject.transform, resources, label, 14f, PrimaryTextColor);
+        SetStretch(labelText.rectTransform, 4f, 4f, 2f, 2f);
+        labelText.alignment = TextAlignmentOptions.Center;
+        labelText.fontStyle = FontStyles.Bold;
         return button;
     }
 
@@ -319,23 +384,32 @@ internal sealed class AiPanel
 
     private void OnInputChanged(string value)
     {
-        _sendButton.interactable = !string.IsNullOrWhiteSpace(value);
+        RefreshComposer();
     }
 
     private void Submit()
     {
         var message = _input.text?.Trim();
-        if (string.IsNullOrEmpty(message))
+        if (string.IsNullOrEmpty(message) || !_bridgeReady || _requestPending)
         {
             return;
         }
 
         AddMessage("YOU", message, true);
-        AddMessage("SYSTEM", "Local UI input received. Bridge support is not enabled yet.", false);
         _input.SetTextWithoutNotify(string.Empty);
-        _sendButton.interactable = false;
-        _input.ActivateInputField();
-        _logger?.LogInfo("Local UI message submitted");
+        SetRequestPending(true);
+        MessageSubmitted?.Invoke(message);
+        _logger?.LogInfo("Bridge chat message submitted");
+    }
+
+    private void RefreshComposer()
+    {
+        _input.interactable = !_requestPending;
+        _sendButton.interactable =
+            _bridgeReady &&
+            !_requestPending &&
+            !string.IsNullOrWhiteSpace(_input.text);
+        _sendButtonLabel.text = _requestPending ? "..." : _idleButtonLabel;
     }
 
     private void AddMessage(string author, string message, bool userMessage)

@@ -20,8 +20,7 @@
 1. 下载 Releases 页面中的最新发布包。
 2. 解压发布包。
 3. 将 `ChillAI` 文件夹复制到游戏目录下的 `BepInEx\plugins`。
-4. 启动 `ChillAI.Bridge.exe`。
-5. 启动游戏。
+4. 启动游戏；插件会自动启动 Bridge。
 
 安装后的目录结构：
 
@@ -75,7 +74,7 @@ dotnet build .\src\ChillAI.Bridge\ChillAI.Bridge.csproj -c Release
 - [x] 插件编译、部署与加载验证
 - [x] Bridge 健康检查
 - [x] 游戏内聊天窗口基线（F8 显示或隐藏）
-- [ ] 插件与 Bridge 通信
+- [x] 插件与 Bridge 通信
 - [ ] AI Provider
 - [ ] 番茄钟状态读取
 - [ ] 发布打包

@@ -5,9 +5,8 @@
 1. 从 Releases 页面下载最新发布包。
 2. 关闭游戏。
 3. 将发布包中的 `ChillAI` 文件夹复制到 `BepInEx\plugins`。
-4. 启动 `ChillAI\Bridge\ChillAI.Bridge.exe`。
-5. 启动游戏。
-6. 在 `BepInEx\LogOutput.log` 中确认插件已经加载。
+4. 启动游戏；插件会自动启动 Bridge。
+5. 在 `BepInEx\LogOutput.log` 中确认插件已经加载。
 
 正确结构：
 
@@ -29,13 +28,13 @@
 .\scripts\deploy.ps1 -GameDir "<游戏目录>"
 ```
 
-脚本会构建插件，并将生成的 DLL 复制到：
+脚本会构建插件、发布 Bridge，并安装到：
 
 ```text
-BepInEx\plugins\ChillAI\ChillAI.Plugin.dll
+BepInEx\plugins\ChillAI
 ```
 
-Bridge 可以从源码启动：
+游戏进入房间后，插件会从相对目录自动启动 Bridge。调试 Bridge 时仍可从源码单独启动：
 
 ```powershell
 dotnet run --project .\src\ChillAI.Bridge\ChillAI.Bridge.csproj
@@ -45,6 +44,12 @@ dotnet run --project .\src\ChillAI.Bridge\ChillAI.Bridge.csproj
 
 ```powershell
 .\scripts\check.ps1 -GameDir "<游戏目录>"
+```
+
+单独验证 Bridge 健康检查、聊天接口和输入校验：
+
+```powershell
+.\scripts\test-bridge.ps1
 ```
 
 ## 验证
