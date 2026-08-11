@@ -10,14 +10,16 @@
 
 通过 Codex 官方 Hooks 机制，把 Codex（ChatGPT 桌面应用 / CLI）的真实工作状态实时转发到本地 Bridge，供游戏角色行为同步使用——事件驱动、零轮询、App/CLI 双通道。
 
-**详见 [docs/CODEX_STATUS.md](docs/CODEX_STATUS.md)**（含配置、信任机制、API、故障排查）。
+**使用文档（从安装到钩子信任，面向普通用户）：[docs/USAGE.md](docs/USAGE.md)**
+**技术架构与 API：[docs/CODEX_STATUS.md](docs/CODEX_STATUS.md)**
 
 快速起步：
 
 ```powershell
-copy scripts\codex-hooks.json $HOME\.codex\hooks.json   # 然后编辑路径、开 App 钩子信任
-powershell -ExecutionPolicy Bypass -File scripts\run-bridge.ps1
-Invoke-RestMethod http://127.0.0.1:17860/codex/status
+# 1. 把 ChillAI 文件夹复制到游戏目录
+copy ChillAI "<游戏目录>\BepInEx\plugins\"
+# 2. Codex 设置里打开 Hooks 开关 + 首次运行批准钩子信任
+# 3. 启动游戏（Bridge 会被插件静默自动启动，无需手动开 PowerShell）
 ```
 
 ## 运行要求
